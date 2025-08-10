@@ -1,0 +1,18 @@
+<?php 
+
+namespace App\Models;
+
+enum ListingSettingEnum: string {
+    case CANCELLATION_POLICY = 'CANCELATION_POLICY';
+    case MIN_CHECK_IN_TIME = 'MIN_CHECK_IN_TIME';
+    case MAX_CHECK_IN_TIME = 'MAX_CHECK_IN_TIME';
+    case MIN_CHECK_OUT_TIME = 'MIN_CHECK_OUT_TIME';
+    case MAX_CHECK_OUT_TIME = 'MAX_CHECK_OUT_TIME';
+    case MAX_ADULTS = 'MAX_ADULTS';
+    case MAX_CHILDREN = 'MAX_CHILDREN';
+    case MAX_INFANTS = 'MAX_INFANTS';
+    case MAX_NIGHTS = 'MAX_NIGHTS';
+    case MIN_NIGHTS = 'MIN_NIGHTS';
+    case INSTANT_BOOKING = 'INSTANT_BOOKING';
+    case SHOULD_VERIFY_IDENTITY = 'SHOULD_VERIFY_IDENTITY';
+}

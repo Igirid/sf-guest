@@ -1,0 +1,14 @@
+{
+  "checkin": "2025-04-25",
+  "checkout": "2025-04-26",
+  "residency": "gb",
+  "language": "en",
+  "guests": [
+    {
+      "adults": 2,
+      "children": []
+    }
+  ],
+  "id": "test_hotel_do_not_book",
+  "currency": "EUR"
+}

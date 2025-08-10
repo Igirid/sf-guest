@@ -1,0 +1,1290 @@
+openapi: 3.0.3
+info:
+  title: Stayfindar Guest Service API
+  version: 1.0.0
+  contact:
+    name: Contact Name
+    email: contact@example.com
+    url: https://example.com/
+
+servers:
+  - url: http://localhost:8000/api
+    description: Local Development Server
+
+paths:
+  /properties:
+    get:
+      operationId: fetchProperties
+      summary: List all properties
+      description: Retrieve a paginated list of properties.
+      tags:
+        - Properties
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/propertyType"
+        - $ref: "#/components/parameters/spaceType"
+        - $ref: "#/components/parameters/rating"
+        - $ref: "#/components/parameters/minPrice"
+        - $ref: "#/components/parameters/maxPrice"
+        - $ref: "#/components/parameters/facilities"
+        - $ref: "#/components/parameters/city"
+        - $ref: "#/components/parameters/state"
+        - $ref: "#/components/parameters/country"
+        - $ref: "#/components/parameters/orderBy"
+        - $ref: "#/components/parameters/sortOrder"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/size"
+      responses:
+        "200":
+          description: Successfully retrieved properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedProperties"
+
+  /properties/{id}:
+    get:
+      operationId: fetchProperty
+      summary: Get property details
+      description: Retrieve details of a single property.
+      tags:
+        - Properties
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Successfully retrieved property details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyDetails"
+        "404":
+          description: Property not found
+
+  /properties/{id}/favourite:
+    put:
+      operationId: toggleFavourite
+      summary: Favourite a property
+      description: Favourite a property for the authenticated user.
+      tags:
+        - Properties
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Property favourited successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Property not found
+  /properties/favourites:
+    get:
+      operationId: fetchFavourites
+      summary: List all favourite properties
+      description: Retrieve a paginated list of favourite properties.
+      tags:
+        - Properties
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/size"
+      responses:
+        "200":
+          description: Successfully retrieved favourite properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedProperties"
+  /properties/{hostId}/same-host:
+    get:
+      operationId: fetchHostProperties
+      summary: List all favourite properties
+      description: Retrieve a paginated list of favourite properties.
+      tags:
+        - Properties
+      parameters:
+        - name: hostId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Host id
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/size"
+      responses:
+        "200":
+          description: Successfully retrieved favourite properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedProperties"
+
+  /properties/search:
+    get:
+      operationId: searchProperties
+      summary: Search for properties
+      description: Search for properties based on various criteria.
+      tags:
+        - Properties
+      parameters:
+        - $ref: "#/components/parameters/search"
+        - $ref: "#/components/parameters/propertyType"
+        - $ref: "#/components/parameters/spaceType"
+        - $ref: "#/components/parameters/rating"
+        - $ref: "#/components/parameters/minPrice"
+        - $ref: "#/components/parameters/maxPrice"
+        - $ref: "#/components/parameters/facilities"
+        - $ref: "#/components/parameters/city"
+        - $ref: "#/components/parameters/state"
+        - $ref: "#/components/parameters/country"
+        - $ref: "#/components/parameters/orderBy"
+        - $ref: "#/components/parameters/sortOrder"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/size"
+      responses:
+        "200":
+          description: Successfully retrieved search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedProperties"
+
+  /bookings:
+    get:
+      operationId: fetchBookings
+      summary: List all bookings
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/size"
+      description: Retrieve a paginated list of bookings.
+      tags:
+        - Bookings
+      responses:
+        "200":
+          description: Successfully retrieved bookings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedBookings"
+  /bookings/{listingId}/calculate-discount:
+    post:
+      operationId: calculateDiscount
+      summary: Calculate booking discount
+      description: Calculate the discount for a booking based on the listing and dates.
+      tags:
+        - Bookings
+      parameters:
+        - $ref: "#/components/parameters/listingId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CalculateDiscountRequest"
+      responses:
+        "200":
+          description: Discount calculated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CalculateDiscountResponse"
+        "400":
+          description: Invalid request data
+  /bookings/{listingId}/initiate:
+    post:
+      operationId: initiateBooking
+      summary: Initiate a booking
+      description: Initiate a booking with user, listing, and date details.
+      tags:
+        - Bookings
+      parameters:
+        - $ref: "#/components/parameters/listingId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiateBookingRequest"
+      responses:
+        "201":
+          description: Booking initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InitiateBookingResponse"
+        "400":
+          description: Invalid request data
+  /bookings/{id}/{reference}:
+    post:
+      operationId: completeBooking
+      summary: Confirm a booking
+      description: Confirm a booking with the payment reference.
+      tags:
+        - Bookings
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - $ref: "#/components/parameters/reference"
+      responses:
+        "200":
+          description: Booking confirmed successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Invalid request data
+  /bookings/{id}/cancel:
+    put:
+      operationId: cancelBooking
+      summary: Cancel a booking
+      description: Cancel a booking with the payment reference.
+      tags:
+        - Bookings
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Booking cancelled successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Invalid request data
+
+  /hotels/bookings/{hotelBooking}/cancel:
+    put:
+      operationId: cancelHotelBooking
+      summary: Cancel a hotel booking
+      description: Cancel a hotel booking with the payment reference.
+      tags:
+        - Bookings
+      parameters:
+        - name: hotelBooking
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Hotel booking id
+      responses:
+        "200":
+          description: Hotel booking cancelled successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HotelBooking"
+        "400":
+          description: Invalid request data
+        "404":
+          description: Hotel booking not found
+  /cities:
+    get:
+      operationId: fetchCities
+      summary: List all cities
+      description: Retrieve a list of all cities.
+      tags:
+        - Cities
+      responses:
+        "200":
+          description: Successfully retrieved cities
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CitiesList"
+
+  /discounts/validate:
+    post:
+      operationId: validateDiscountCode
+      summary: Validate a discount code
+      description: Validate a discount code and calculate potential discount amount
+      tags:
+        - Discounts
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateDiscountRequest"
+      responses:
+        "200":
+          description: Discount code validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidateDiscountResponse"
+        "400":
+          description: Invalid request data
+        "401":
+          description: Unauthorized
+
+  /discounts/{bookingType}/{bookingId}/apply:
+    post:
+      operationId: applyDiscountCode
+      summary: Apply a discount code to a booking
+      description: Apply a valid discount code to an existing booking
+      tags:
+        - Discounts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: bookingType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [hotel, listing]
+          description: Type of booking
+        - name: bookingId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplyDiscountRequest"
+      responses:
+        "200":
+          description: Discount code applied successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplyDiscountResponse"
+        "400":
+          description: Invalid request data or invalid discount code
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden - user does not own the booking
+        "404":
+          description: Booking not found
+
+  /hotels/{id}/reviews:
+    get:
+      operationId: fetchHotelReviews
+      summary: Get hotel reviews
+      description: Retrieve a paginated list of reviews for a hotel.
+      tags:
+        - Hotels
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Hotel id
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Page size
+      responses:
+        "200":
+          description: Successfully retrieved hotel reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedHotelReviews"
+        "404":
+          description: No reviews found for this hotel
+
+  /hotels/filter:
+    post:
+      operationId: filterHotels
+      summary: Filter hotels by all UI parameters
+      description: >
+        Filter hotels using all UI filters (name, price, space type, refundable, amenities, star rating, bathrooms, etc.).
+        The filter operates on the result of the geo endpoint, not the base Hotel model. Efficient in-memory filtering and pagination are used.
+        Name search is optimized by bulk-fetching hotel names for geo hotel IDs.
+      tags:
+        - Hotels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                checkInDate:
+                  type: string
+                  format: date
+                checkOutDate:
+                  type: string
+                  format: date
+                residency:
+                  type: string
+                language:
+                  type: string
+                guests:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      adults:
+                        type: integer
+                      children:
+                        type: array
+                        items:
+                          type: integer
+                longitude:
+                  type: number
+                latitude:
+                  type: number
+                radius:
+                  type: number
+                currency:
+                  type: string
+                name:
+                  type: string
+                  description: Hotel name or ID (partial match)
+                min_price:
+                  type: number
+                max_price:
+                  type: number
+                space_type:
+                  type: string
+                bathrooms:
+                  type: integer
+                amenities:
+                  type: array
+                  items:
+                    type: string
+                fully_refundable:
+                  type: boolean
+                star_rating:
+                  type: integer
+                per_page:
+                  type: integer
+                page:
+                  type: integer
+              required:
+                - checkInDate
+                - checkOutDate
+                - latitude
+                - longitude
+      responses:
+        "200":
+          description: Successfully filtered hotels
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                      per_page:
+                        type: integer
+                      total:
+                        type: integer
+                      last_page:
+                        type: integer
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      description: Hotel object (same as geo endpoint)
+        "400":
+          description: Invalid request data
+  /hotels/bookings/retrieve:
+    get:
+      operationId: retrieveHotelBookings
+      summary: Retrieve hotel bookings
+      description: Retrieve a list of hotel bookings from the local database (optionally merged with ETG API). Supports filtering by authenticated user, user_id, hotel_id, and email.
+      tags:
+        - Hotels
+      parameters:
+        - name: user_id
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by user id
+        - name: hotel_id
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by hotel id
+        - name: email
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by user email (matches user_meta or supplier_data)
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+          # description: Filter by booking status. Allowed values: STARTED, CONFIRMED, CANCELLED, or ERROR:<error_message>.
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Page number
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 10
+          description: Page size
+      responses:
+        "200":
+          description: Successfully retrieved hotel bookings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagedBookings"
+
+components:
+  schemas:
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+        listingId:
+          type: string
+        listingName:
+          type: string
+        checkIn:
+          type: string
+          format: date-time
+        checkOut:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - PENDING
+            - CONFIRMED
+            - CANCELLED
+            - COMPLETED
+        amount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - listingId
+        - listingName
+        - checkIn
+        - checkOut
+        - status
+        - amount
+        - createdAt
+        - updatedAt
+
+    HotelBooking:
+      type: object
+      properties:
+        id:
+          type: string
+        user_id:
+          type: string
+        hid:
+          type: integer
+        hotel_id:
+          type: string
+        check_in_date:
+          type: string
+          format: date-time
+        check_out_date:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+            - PREBOOKED
+            - STARTED
+            - CREATED
+            - CANCELLED
+            - COMPLETED
+            - FAILED
+        total_price:
+          type: number
+        daily_rate:
+          type: number
+        discount:
+          type: number
+        service_charge:
+          type: number
+        total_guests:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - user_id
+        - hotel_id
+        - check_in_date
+        - check_out_date
+        - status
+        - total_price
+    PagedBookings:
+      allOf:
+        - $ref: "#/components/schemas/PagingDto"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Booking"
+          required:
+            - data
+    PaymentProvider:
+      type: string
+      enum:
+        - opay
+        - paystack
+    CalculateDiscountRequest:
+      type: object
+      properties:
+        checkInDate:
+          type: string
+          format: date
+        checkOutDate:
+          type: string
+          format: date
+        couponCode:
+          type: string
+      required:
+        - checkInDate
+        - checkOutDate
+    CalculateDiscountResponse:
+      type: object
+      properties:
+        totalAmount:
+          type: number
+        discount:
+          type: number
+        discountedAmount:
+          type: number
+        serviceCharge:
+          type: number
+        totalPayable:
+          type: number
+      required:
+        - totalAmount
+        - discount
+        - discountedAmount
+        - serviceCharge
+        - totalPayable
+    InitiateBookingRequest:
+      type: object
+      properties:
+        checkInDate:
+          type: string
+          format: date
+        checkOutDate:
+          type: string
+          format: date
+        paymentProvider:
+          $ref: "#/components/schemas/PaymentProvider"
+        couponCode:
+          type: string
+        user:
+          type: object
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+            phone:
+              type: string
+          required:
+            - firstName
+            - lastName
+            - email
+        adults:
+          type: integer
+          minimum: 1
+        children:
+          type: integer
+          minimum: 0
+        infants:
+          type: integer
+          minimum: 0
+        pets:
+          type: integer
+          minimum: 0
+      required:
+        - checkInDate
+        - checkOutDate
+        - paymentProvider
+    InitiateBookingResponse:
+      type: object
+      properties:
+        booking:
+          $ref: "#/components/schemas/Booking"
+        paymentInfo:
+          type: object
+          properties:
+            paymentProvider:
+              $ref: "#/components/schemas/PaymentProvider"
+            reference:
+              type: string
+            orderNo:
+              type: string
+            authorizationUrl:
+              type: string
+              format: uri
+          required:
+            - paymentProvider
+            - reference
+            - orderNo
+            - authorizationUrl
+            - adults
+        user:
+          type: object
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+            phone:
+              type: string
+          required:
+            - firstName
+            - lastName
+            - email
+        token:
+          type: string
+      required:
+        - booking
+        - paymentInfo
+    PagingDto:
+      type: object
+      properties:
+        currentPage:
+          type: integer
+          minimum: 1
+        perPage:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+        lastPage:
+          type: integer
+          minimum: 0
+      required:
+        - currentPage
+        - perPage
+        - total
+        - lastPage
+    PropertyType:
+      type: string
+      enum:
+        - HOUSE
+        - APARTMENT
+        - BARN
+        - BED_AND_BREAKFAST
+        - BOAT
+        - CABIN
+        - CASTLE
+        - CAVE
+        - CONTAINER
+        - CYCLADIC_HOUSE
+        - DAMMUSI
+        - DOME
+        - EARTH_HOME
+        - FARM
+        - GUESTHOUSE
+        - HOTEL
+        - HOUSEBOAT
+        - TENT
+        - TOWER
+        - TREEHOUSE
+    SpaceType:
+      type: string
+      enum:
+        - ENTIRE_PLACE
+        - PRIVATE_ROOM
+        - SHARED_ROOM
+
+    SearchPropertiesRequest:
+      type: object
+      properties:
+        search:
+          type: string
+        propertyType:
+          $ref: "#/components/schemas/PropertyType"
+        spaceType:
+          $ref: "#/components/schemas/SpaceType"
+        rating:
+          type: number
+          minimum: 1
+          maximum: 5
+        minPrice:
+          type: number
+        maxPrice:
+          type: number
+        facilities:
+          type: array
+          items:
+            type: string
+        city:
+          type: string
+        state:
+          type: string
+        country:
+          type: string
+        orderBy:
+          $ref: "#/components/schemas/PropertyOrdering"
+        sortOrder:
+          $ref: "#/components/schemas/SortOrder"
+      required:
+        - search
+
+    PropertyInfo:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        propertyType:
+          $ref: "#/components/schemas/PropertyType"
+        spaceType:
+          $ref: "#/components/schemas/SpaceType"
+        maxGuests:
+          type: integer
+        bedrooms:
+          type: integer
+        beds:
+          type: integer
+        bathrooms:
+          type: integer
+        price:
+          type: number
+        rating:
+          type: number
+      required:
+        - id
+        - name
+        - propertyType
+        - spaceType
+        - price
+        - rating
+    Property:
+      allOf:
+        - $ref: "#/components/schemas/PropertyInfo"
+        - type: object
+          properties:
+            briefDescription:
+              type: string
+            thumbnail:
+              type: string
+              format: uri
+          required:
+            - briefDescription
+            - thumbnail
+    PagedProperties:
+      allOf:
+        - $ref: "#/components/schemas/PagingDto"
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Property"
+          required:
+            - data
+    PropertyDetails:
+      allOf:
+        - $ref: "#/components/schemas/PropertyInfo"
+        - type: object
+          properties:
+            description:
+              type: string
+            address:
+              type: string
+            city:
+              type: string
+            state:
+              type: string
+            postalCode:
+              type: string
+            country:
+              type: string
+            images:
+              type: array
+              items:
+                type: string
+                format: uri
+            tags:
+              type: array
+              items:
+                type: string
+            facilities:
+              type: array
+              items:
+                type: string
+          required:
+            - description
+            - address
+            - city
+            - state
+            - country
+            - images
+    PropertyOrdering:
+      type: string
+      enum:
+        - PRICE
+        - PROXIMITY
+        - RATING
+    SortOrder:
+      type: string
+      enum:
+        - ASC
+        - DESC
+
+    CitiesList:
+      type: object
+      properties:
+        cities:
+          type: array
+          items:
+            type: string
+      required:
+        - cities
+
+    ValidateDiscountRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: The discount code to validate
+        amount:
+          type: number
+          format: float
+          minimum: 0
+          description: The booking amount to calculate discount against
+        booking_type:
+          type: string
+          enum: [hotel, listing]
+          description: The type of booking the discount will be applied to
+      required:
+        - code
+        - amount
+        - booking_type
+
+    ValidateDiscountResponse:
+      type: object
+      properties:
+        valid:
+          type: boolean
+          description: Whether the discount code is valid
+        message:
+          type: string
+          description: Message explaining validation result
+        discount_amount:
+          type: number
+          format: float
+          description: The calculated discount amount (if valid)
+      required:
+        - valid
+
+    ApplyDiscountRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          description: The discount code to apply
+      required:
+        - code
+
+    ApplyDiscountResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Success or error message
+        discount_amount:
+          type: number
+          format: float
+          description: The amount discounted from the booking
+        total_price:
+          type: number
+          format: float
+          description: The new total price after discount
+      required:
+        - message
+        - discount_amount
+        - total_price
+
+    HotelReview:
+      type: object
+      properties:
+        hotel_id:
+          type: string
+        rating:
+          type: number
+        detailed_ratings:
+          type: object
+          properties:
+            cleanness:
+              type: number
+            location:
+              type: number
+            price:
+              type: number
+            services:
+              type: number
+            room:
+              type: number
+            meal:
+              type: number
+            wifi:
+              type: number
+            hygiene:
+              type: number
+        reviews:
+          type: array
+          items:
+            type: object
+            properties:
+              review_plus:
+                type: string
+              review_minus:
+                type: string
+              created:
+                type: string
+                format: date
+              author:
+                type: string
+              adults:
+                type: integer
+              children:
+                type: integer
+              room_name:
+                type: string
+              nights:
+                type: integer
+              images:
+                type: array
+                items:
+                  type: string
+              detailed:
+                type: object
+                properties:
+                  cleanness:
+                    type: number
+                  location:
+                    type: number
+                  price:
+                    type: number
+                  services:
+                    type: number
+                  room:
+                    type: number
+                  meal:
+                    type: number
+                  wifi:
+                    type: string
+                  hygiene:
+                    type: string
+              traveller_type:
+                type: string
+              trip_type:
+                type: string
+              rating:
+                type: number
+    PagedHotelReviews:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            current_page:
+              type: integer
+            per_page:
+              type: integer
+            total:
+              type: integer
+            last_page:
+              type: integer
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/HotelReview"
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Entity id
+    page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number
+    size:
+      name: size
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 10
+      description: Page size
+    rating:
+      name: rating
+      in: query
+      required: false
+      schema:
+        type: number
+        minimum: 1
+        maximum: 5
+      description: Property rating
+    search:
+      name: search
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Search query
+    orderBy:
+      name: orderBy
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/PropertyOrdering"
+      description: Search query
+    sortOrder:
+      name: sortOrder
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/SortOrder"
+      description: Search query
+    propertyType:
+      name: propertyType
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/PropertyType"
+      description: Property type
+    spaceType:
+      name: spaceType
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/SpaceType"
+      description: Space type
+    city:
+      name: city
+      in: query
+      required: false
+      schema:
+        type: string
+      description: City name
+    state:
+      name: state
+      in: query
+      required: false
+      schema:
+        type: string
+      description: State name
+    country:
+      name: country
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Country name
+    minPrice:
+      name: minPrice
+      in: query
+      required: false
+      schema:
+        type: number
+      description: Minimum price
+    maxPrice:
+      name: maxPrice
+      in: query
+      required: false
+      schema:
+        type: number
+      description: Maximum price
+    facilities:
+      name: facilities
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      description: Facilities
+    listingId:
+      name: listingId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Listing id
+    reference:
+      name: reference
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Payment reference
+    hotelBooking:
+      name: hotelBooking
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Hotel booking id
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

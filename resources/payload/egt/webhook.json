@@ -1,0 +1,11 @@
+{
+    "data": {
+        "partner_order_id": "0b370500-5321-4046-92c5-5982f1a64fc6",
+        "status": "completed"
+    },
+    "signature": {
+        "signature": "7865d225dbee1b54909er153d193e0b57b707ebe81ff5b2e1b71ebaf749bec23",
+        "timestamp": 1574146939,
+        "token": "d3395025-1ee7-49a2-bd86-e4bd6b9908b2"
+    }
+}
